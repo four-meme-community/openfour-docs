@@ -1,0 +1,23 @@
+{
+  "name": "openfour-example-stealth-payout-vault",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Community example: ERC-5564 stealth payout TaxVault template for Unverified Royalty. MIT, unaudited.",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:testnet": "hardhat run scripts/deploy-testnet.js --network bsctestnet",
+    "deploy:local": "hardhat run scripts/deploy-testnet.js"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.0",
+    "solc": "0.8.24"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "4.9.6",
+    "@openzeppelin/contracts-upgradeable": "4.9.6",
+    "dotenv": "^17.4.1"
+  }
+}
