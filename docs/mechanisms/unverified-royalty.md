@@ -253,10 +253,23 @@ Create amounts: [fork-deploy](../../developer/fork-deploy/README.md#create-amoun
 
 After create: `token.founder()` = ForwardVault; `clonedVault()` = template clone; `authorWallet()` = 6% recipient. `template` / `initData` are **immutable** — a buggy template can permanently misroute tax.
 
+## Example: stealth payouts
+
+Community example, **MIT and unaudited**: [`developer/examples/stealth-payout-vault/`](../../developer/examples/stealth-payout-vault/README.md) ([#2](https://github.com/four-meme-community/openfour-docs/issues/2)).
+
+`StealthPayoutVault` is a receipt-based template (`receive()` + `onERC20TaxReceived`, no roles, no `updateShares`) that holds the clone's share and pays it to fresh ERC-5564 stealth addresses:
+
+- One init field, `authority` (EOA or Safe / ERC-1271). The schema exposes only this field.
+- `payout(req, relayerTip, signature)` checks an EIP-712 signature from `authority` (single-use nonce, deadline, per-clone domain), sends native or quote ERC-20 to `req.stealthAddress`, and calls the ERC-5564 Announcer. Anyone can submit it, so payouts can be relayed; the relayer tip is capped by the signed `maxRelayerTip`.
+- `authorWallet()` returns `address(0)`, so the royalty is waived and ForwardVault forwards 100% to the clone.
+
+It hides **where** payouts land. It does **not** hide who created the token, the configured `authority`, the vault, or payout amounts and timing. The canonical Announcer (`0x55649E01B5Df198D18D95b5cc5051630cfD45564`) is live on BSC mainnet but not on BSC testnet; the example deploys a test copy for testnet and ships a fork-deploy walkthrough (§4.2 flow, chainId 97 only).
+
 ## 5. Further reading
 
 - Token implementation: [`contracts/token/TaxToken.sol`](../../contracts/token/TaxToken.sol)
 - [TaxToken tax mechanism](./tax-token.md)
+- [Example: stealth payouts](#example-stealth-payouts) (community, MIT, unaudited)
 - [Developer Guide §25](../developer-guide.md#25-developing-an-unverified-royalty-taxvault-template)
 - [Fork deploy (Bonding / Bonding Tax / Stock4 Tax + BNC4 notes)](../../developer/fork-deploy/README.md)
 - [4Stock → bStock (SIH)](./4stock-to-bstock-SIH.md)
